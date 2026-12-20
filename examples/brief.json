@@ -1,0 +1,17 @@
+{
+  "product": "InboxPilot",
+  "audience": "small online shops with two-person support teams",
+  "objective": "Design a low-cost pilot to validate demand before building automation.",
+  "sources": [
+    {
+      "id": "interviews",
+      "title": "Synthetic interview notes for demonstration",
+      "notes": "Three shop owners said they spend their mornings sorting support messages. Two asked for a human approval step before any customer reply. These are fictional demonstration notes."
+    },
+    {
+      "id": "constraints",
+      "title": "Proposed pilot constraints",
+      "notes": "The pilot should run for two weeks with a small opt-in group. No customer messages should be sent automatically. Budget and success targets have not yet been validated."
+    }
+  ]
+}

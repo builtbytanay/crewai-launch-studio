@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+env:
+  OTEL_SDK_DISABLED: 'true'
+  CREWAI_TELEMETRY_ENABLED: 'false'
+  CREWAI_TRACING_ENABLED: 'false'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install uv==0.14.0
+      - run: uv sync --frozen
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen pytest -q
+      - run: uv run --frozen python -m launch_studio.cli
+      - run: docker build -t launch-studio:ci .
+      - name: Real CrewAI container smoke test
+        run: |
+          docker run -d --name launch-studio -p 8000:8000 -e APP_MODE=demo -e APP_API_KEY=ci-demo-token-at-least-24-characters launch-studio:ci
+          trap 'docker logs launch-studio; docker rm -f launch-studio' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health/ready; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8000/health/ready
+          curl -fsS http://localhost:8000/plans -H 'X-API-Key: ci-demo-token-at-least-24-characters' -H 'Content-Type: application/json' --data-binary @examples/brief.json > /tmp/plan.json
+          python -c "import json; r=json.load(open('/tmp/plan.json')); assert r['mode']=='demo'; assert r['plan']['findings'][0]['source_id']=='interviews'"
