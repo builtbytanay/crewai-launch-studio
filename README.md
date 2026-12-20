@@ -124,5 +124,3 @@ Dockerfile
 compose.yaml
 uv.lock
 ```
-
-Banglay: prothome demo chalao, nijer brief ar source notes dao, tarpor result-er quote ar assumption check koro. Live mode-e provider key lagbe ar model usage-er khoroch hobe.
